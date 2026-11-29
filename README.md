@@ -1,6 +1,6 @@
 # UNA
 
-Una cosa a la vez. App de enfoque de León Velázquez.
+Una cosa a la vez. App de enfoque de León Velázquez. Menos ruido, más señal.
 
 Spec: /mnt/chat_specific/spec-mvp-una-v1.md (v1, 29-nov-2026).
 
@@ -11,14 +11,13 @@ Spec: /mnt/chat_specific/spec-mvp-una-v1.md (v1, 29-nov-2026).
 3. Publica una sola candidata a ONE THING, con máximo 2 alternativas.
 4. La decisión de León (voy / otra / hecho) queda en el registro local y alimenta la siguiente propuesta.
 
-## Estado v1
+## Estado
 
-- [x] Pantalla única con 3 botones
-- [x] Registro de decisiones en localStorage
-- [x] Seed de tareas demo en data/tasks.json
-- [ ] Conector 1 real: Kanban de IAs (las tarjetas viven en localStorage del navegador, no en JSON del repo; el conector será export manual o lectura de la página desplegada)
-- [ ] Conector 2 real: Compromisos DPT (Notion API)
-- [ ] Job nocturno (GitHub Action)
+- v0.1 (29-nov-2026): pantalla única, registro en localStorage, seed demo.
+- v0.2 (29-nov-2026): diseño LV (crema y tinta, acento uv, sombras duras, Archivo Narrow + Hanken Grotesk + JetBrains Mono), vista de enfoque activo tras "Voy con esta", registro dentro de la app (adiós about:blank), alternativas como chips.
+- [ ] Conector 1 real: Kanban de IAs (las tarjetas viven en localStorage del navegador; será export o lectura de la página desplegada).
+- [ ] Conector 2 real: Compromisos DPT (Notion API).
+- [ ] Job nocturno (GitHub Action).
 
 ## Despliegue
 

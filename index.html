@@ -3,183 +3,269 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UNA</title>
+<title>UNA: una cosa a la vez</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23161510'/%3E%3Cpath d='M40 8 L24 56' stroke='%23A78BFA' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&family=Hanken+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0e0f0c;
-    --ink: #e8e6dd;
-    --dim: #8a887e;
-    --accent: #e4572e;
-    --card: #161713;
-    --line: #2a2b25;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: Georgia, 'Times New Roman', serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2rem 1.5rem;
-  }
-  header { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3rem; }
-  header h1 { font-size: 1.4rem; letter-spacing: 0.35em; font-weight: normal; }
-  header .date { color: var(--dim); font-size: 0.85rem; font-variant: small-caps; }
-  main { width: 100%; max-width: 640px; flex: 1; display: flex; flex-direction: column; }
-  .label {
-    color: var(--dim); font-size: 0.8rem; letter-spacing: 0.2em;
-    text-transform: uppercase; margin-bottom: 1.2rem; font-family: sans-serif;
-  }
-  .card {
-    background: var(--card);
-    border-left: 4px solid var(--accent);
-    padding: 2.2rem 2rem;
-    margin-bottom: 2.5rem;
-  }
-  .card .source { color: var(--accent); font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; font-family: sans-serif; margin-bottom: 1rem; }
-  .card .title { font-size: 1.5rem; line-height: 1.35; margin-bottom: 0.8rem; }
-  .card .why { color: var(--dim); font-size: 0.95rem; line-height: 1.5; font-style: italic; }
-  .actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-  button {
-    font-family: sans-serif; font-size: 0.9rem; padding: 0.9rem 1.6rem;
-    background: transparent; color: var(--ink); border: 1px solid var(--line);
-    cursor: pointer; transition: all 0.15s ease;
-  }
-  button:hover { border-color: var(--accent); color: var(--accent); }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.primary:hover { background: #c74822; color: #fff; }
-  .alts { margin-top: 2rem; }
-  .alt {
-    background: transparent; border: 1px dashed var(--line); padding: 1rem 1.4rem;
-    margin-bottom: 0.6rem; cursor: pointer; transition: all 0.15s ease;
-    color: var(--dim); font-size: 0.95rem; text-align: left; width: 100%;
-  }
-  .alt:hover { color: var(--ink); border-color: var(--dim); }
-  .done-view { text-align: center; padding-top: 4rem; }
-  .done-view .big { font-size: 2.2rem; margin-bottom: 1rem; }
-  .done-view p { color: var(--dim); margin-bottom: 2.5rem; }
-  footer { width: 100%; max-width: 640px; margin-top: 4rem; color: var(--dim); font-size: 0.8rem; font-family: sans-serif; display: flex; justify-content: space-between; }
-  footer a { color: var(--dim); text-decoration: none; border-bottom: 1px dotted var(--dim); }
-  .empty { color: var(--dim); font-style: italic; padding: 3rem 0; text-align: center; line-height: 1.6; }
-  .streak { color: var(--dim); font-size: 0.85rem; }
+:root {
+  --surface-100: #F2EEE3;
+  --surface-200: #E7E1D2;
+  --ink: #16150F;
+  --ink-2: #4A4840;
+  --ink-3: #8B887C;
+  --hairline: #C9C3B2;
+  --uv: #5B21D6;
+  --uv-soft: #A78BFA;
+  --on-uv: #F5F2EA;
+  --live: #8A1A1A;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0 !important; }
+body {
+  background: var(--surface-100);
+  color: var(--ink);
+  font-family: 'Hanken Grotesk', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  padding-bottom: 12px; border-bottom: 2px solid var(--ink);
+}
+.logo { font-family: 'Hanken Grotesk', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: -0.01em; line-height: 1; padding-bottom: 4px; border-bottom: 3px solid var(--uv); }
+.fecha { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
+main { flex: 1; width: 100%; max-width: 620px; margin: 0 auto; padding-top: 48px; }
+.kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--ink-2); margin-bottom: 16px; }
+.kicker .slash { color: var(--uv); font-weight: 600; }
+.tarjeta {
+  background: var(--surface-100);
+  border: 2px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--uv);
+  padding: 28px 24px;
+  margin-bottom: 32px;
+}
+.tarjeta .fuente { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--ink-2); margin-bottom: 12px; }
+.tarjeta .fuente b { color: var(--uv); font-weight: 600; }
+.tarjeta h2 {
+  font-family: 'Archivo Narrow', sans-serif; font-weight: 700;
+  text-transform: uppercase; font-size: clamp(26px, 5vw, 38px);
+  line-height: 1.05; letter-spacing: 0.01em; margin-bottom: 12px;
+}
+.tarjeta .why { color: var(--ink-2); font-size: 16px; line-height: 1.45; }
+.acciones { display: flex; gap: 12px; flex-wrap: wrap; }
+button {
+  font-family: 'Hanken Grotesk', sans-serif; font-weight: 600; font-size: 14px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 14px 20px; cursor: pointer;
+  background: var(--surface-100); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+button:hover { box-shadow: none; transform: translate(4px, 4px); }
+button:active { background: var(--ink); color: var(--surface-100); }
+button.primario { background: var(--uv); color: var(--on-uv); border-color: var(--ink); }
+button.chip {
+  display: block; width: 100%; text-align: left; text-transform: none;
+  font-weight: 400; font-size: 15px; letter-spacing: 0;
+  padding: 12px 16px; margin-bottom: 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+  border: 2px solid var(--hairline);
+  color: var(--ink-2);
+}
+button.chip:hover { border-color: var(--ink); color: var(--ink); }
+.bloque-alt { margin-top: 40px; }
+.bloque-alt .kicker { margin-bottom: 12px; }
+.vacio { border: 2px solid var(--ink); padding: 40px 24px; }
+.vacio h2 { font-family: 'Archivo Narrow', sans-serif; text-transform: uppercase; font-size: 30px; margin-bottom: 8px; }
+.vacio p { color: var(--ink-2); }
+.hecho-big { font-family: 'Archivo Narrow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(48px, 10vw, 80px); line-height: 1; margin-bottom: 16px; }
+.sub-hecho { color: var(--ink-2); font-size: 17px; margin-bottom: 32px; }
+.registro table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.registro th { text-align: left; text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; color: var(--ink-2); border-bottom: 2px solid var(--ink); padding: 8px 8px 8px 0; }
+.registro td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.registro td.accion-voy { color: var(--uv); font-weight: 600; }
+.registro td.accion-hecho { color: var(--live); font-weight: 600; }
+footer {
+  max-width: 620px; margin: 48px auto 0; width: 100%;
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 12px; border-top: 2px solid var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
+}
+footer a { color: var(--ink-2); text-decoration: none; }
+footer a:hover { color: var(--uv); }
 </style>
 </head>
 <body>
 <header>
-  <h1>UNA</h1>
-  <span class="date" id="date"></span>
+  <div class="logo">leonvelazquez</div>
+  <div class="fecha" id="fecha"></div>
 </header>
 <main id="main"></main>
 <footer>
-  <span id="streak" class="streak"></span>
-  <a href="#" id="logLink">registro</a>
+  <span id="racha"></span>
+  <a href="#" id="linkRegistro">Registro /</a>
 </footer>
 <script>
-const SOURCES = { kanban: 'Kanban de IAs', dpt: 'Compromisos DPT' };
-let TASKS = [];
+const FUENTES = { kanban: 'Kanban de IAs', dpt: 'Compromisos DPT' };
+let TAREAS = [];
+let VISTA = { tipo: 'propuesta' };
 
-function getDoneIds() {
-  try { return new Set(JSON.parse(localStorage.getItem('una_done') || '[]')); } catch(e) { return new Set(); }
-}
-
-function today() {
-  return new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
-}
+function hoyStr() { return new Date().toISOString().slice(0, 10); }
 
 function getLog() {
-  try { return JSON.parse(localStorage.getItem('una_log') || '[]'); } catch(e) { return []; }
+  try { return JSON.parse(localStorage.getItem('una_log') || '[]'); } catch (e) { return []; }
 }
 function saveLog(l) { localStorage.setItem('una_log', JSON.stringify(l)); }
-
-function pickCandidates(tasks, log) {
-  // Prefiere: estancadas más tiempo, no descartadas hoy
-  const todayStr = new Date().toISOString().slice(0,10);
-  const discardedToday = new Set(log.filter(e => e.action === 'otra' && e.date === todayStr).map(e => e.id));
-  const doneIds = getDoneIds();
-  return tasks
-    .filter(t => !t.done && !doneIds.has(t.id))
-    .map(t => ({...t, stale: (Date.now() - new Date(t.updated || t.added || Date.now())) / 86400000 }))
-    .sort((a,b) => b.stale - a.stale)
-    .filter(t => !discardedToday.has(t.id));
+function getDoneIds() {
+  try { return new Set(JSON.parse(localStorage.getItem('una_done') || '[]')); } catch (e) { return new Set(); }
 }
 
-function render() {
-  const main = document.getElementById('main');
+function candidatas() {
   const log = getLog();
-  const tasks = TASKS;
-  const cands = pickCandidates(tasks, log);
+  const hoy = hoyStr();
+  const descartadas = new Set(log.filter(e => e.action === 'otra' && e.date === hoy).map(e => e.id));
+  const doneIds = getDoneIds();
+  return TAREAS
+    .filter(t => !t.done && !doneIds.has(t.id) && !descartadas.has(t.id))
+    .map(t => Object.assign({}, t, { vieja: (Date.now() - new Date(t.updated || t.added || Date.now())) / 86400000 }))
+    .sort((a, b) => b.vieja - a.vieja);
+}
 
+function registrar(tarea, action) {
+  const log = getLog();
+  log.push({ id: tarea.id, title: tarea.title, source: tarea.source, action: action, date: hoyStr(), ts: Date.now() });
+  saveLog(log);
+}
+
+function marcarHecho(tarea) {
+  const done = JSON.parse(localStorage.getItem('una_done') || '[]');
+  done.push(tarea.id);
+  localStorage.setItem('una_done', JSON.stringify(done));
+}
+
+function vistaPropuesta() {
+  const main = document.getElementById('main');
+  const cands = candidatas();
   if (cands.length === 0) {
-    main.innerHTML = '<div class="empty">Nada pendiente en las fuentes.<br>O las fuentes no cargaron hoy.</div>';
+    main.innerHTML = '<div class="vacio"><h2>Sin pendientes</h2><p>Nada vivo en las fuentes, o no cargaron hoy. Disfruta el hueco.</p></div>';
     return;
   }
-
   const c = cands[0];
   const alts = cands.slice(1, 3);
-
-  main.innerHTML = `
-    <div class="label">Una cosa a la vez</div>
-    <div class="card">
-      <div class="source">${SOURCES[c.source] || c.source}</div>
-      <div class="title">${c.title}</div>
-      <div class="why">${c.why || ''}</div>
-    </div>
-    <div class="actions">
-      <button class="primary" id="btnVoy">Voy con esta</button>
-      <button id="btnOtra">No, toca otra</button>
-      <button id="btnHecho">Hecho</button>
-    </div>
-    ${alts.length ? `<div class="alts">${alts.map((a,i)=>`<button class="alt" data-id="${a.id}">${a.title}</button>`).join('')}</div>` : ''}
-  `;
-
-  document.getElementById('btnVoy').onclick = () => decide(c, 'voy');
-  document.getElementById('btnOtra').onclick = () => decide(c, 'otra');
-  document.getElementById('btnHecho').onclick = () => decide(c, 'hecho');
-  document.querySelectorAll('.alt').forEach(b => b.onclick = () => {
-    const t = tasks.find(x => x.id === b.dataset.id);
-    if (t) decide(t, 'voy');
+  let html = '';
+  html += '<div class="kicker">Una cosa a la vez <span class="slash">/</span> momento de enfoque</div>';
+  html += '<div class="tarjeta">';
+  html += '<div class="fuente">Fuente: <b>' + (FUENTES[c.source] || c.source) + '</b></div>';
+  html += '<h2>' + escapar(c.title) + '</h2>';
+  if (c.why) html += '<div class="why">' + escapar(c.why) + '</div>';
+  html += '</div>';
+  html += '<div class="acciones">';
+  html += '<button class="primario" id="b-voy">Voy con esta</button>';
+  html += '<button id="b-otra">Toca otra</button>';
+  html += '<button id="b-hecho">Hecho</button>';
+  html += '</div>';
+  if (alts.length > 0) {
+    html += '<div class="bloque-alt"><div class="kicker">Si no, estas</div>';
+    alts.forEach(a => { html += '<button class="chip" data-id="' + a.id + '">' + escapar(a.title) + '</button>'; });
+    html += '</div>';
+  }
+  main.innerHTML = html;
+  document.getElementById('b-voy').onclick = function () { registrar(c, 'voy'); VISTA = { tipo: 'activo', tarea: c, desde: new Date() }; render(); };
+  document.getElementById('b-otra').onclick = function () { registrar(c, 'otra'); render(); };
+  document.getElementById('b-hecho').onclick = function () { registrar(c, 'hecho'); marcarHecho(c); VISTA = { tipo: 'hecho', tarea: c }; render(); };
+  document.querySelectorAll('.chip').forEach(function (b) {
+    b.onclick = function () {
+      const t = TAREAS.find(function (x) { return x.id === b.dataset.id; });
+      if (t) { registrar(t, 'voy'); VISTA = { tipo: 'activo', tarea: t, desde: new Date() }; render(); }
+    };
   });
 }
 
-function decide(task, action) {
-  const log = getLog();
-  log.push({ id: task.id, title: task.title, source: task.source, action, date: new Date().toISOString().slice(0,10), ts: Date.now() });
-  saveLog(log);
-  if (action === 'hecho') {
-    const done = JSON.parse(localStorage.getItem('una_done') || '[]');
-    done.push(task.id);
-    localStorage.setItem('una_done', JSON.stringify(done));
-    document.getElementById('main').innerHTML = `
-      <div class="done-view">
-        <div class="big">Hecho.</div>
-        <p>${task.title}</p>
-        <button class="primary" onclick="render()">Siguiente momento de enfoque</button>
-      </div>`;
+function vistaActivo() {
+  const main = document.getElementById('main');
+  const t = VISTA.tarea;
+  const hh = String(VISTA.desde.getHours()).padStart(2, '0');
+  const mm = String(VISTA.desde.getMinutes()).padStart(2, '0');
+  let html = '';
+  html += '<div class="kicker">Enfoque activo <span class="slash">/</span> desde ' + hh + ':' + mm + '</div>';
+  html += '<div class="tarjeta">';
+  html += '<div class="fuente">Estas en esto</div>';
+  html += '<h2>' + escapar(t.title) + '</h2>';
+  html += '</div>';
+  html += '<div class="acciones">';
+  html += '<button class="primario" id="b-hecho2">Hecho</button>';
+  html += '<button id="b-soltar">Soltar</button>';
+  html += '</div>';
+  main.innerHTML = html;
+  document.getElementById('b-hecho2').onclick = function () { registrar(t, 'hecho'); marcarHecho(t); VISTA = { tipo: 'hecho', tarea: t }; render(); };
+  document.getElementById('b-soltar').onclick = function () { VISTA = { tipo: 'propuesta' }; render(); };
+}
+
+function vistaHecho() {
+  const main = document.getElementById('main');
+  let html = '';
+  html += '<div class="kicker">Cierre <span class="slash">/</span> ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) + '</div>';
+  html += '<div class="hecho-big">Hecho.</div>';
+  html += '<div class="sub-hecho">' + escapar(VISTA.tarea.title) + '</div>';
+  html += '<div class="acciones"><button class="primario" id="b-sig">Siguiente cosa</button></div>';
+  main.innerHTML = html;
+  document.getElementById('b-sig').onclick = function () { VISTA = { tipo: 'propuesta' }; render(); };
+}
+
+function vistaRegistro() {
+  const main = document.getElementById('main');
+  const log = getLog().slice().reverse();
+  let html = '';
+  html += '<div class="registro">';
+  html += '<div class="kicker">Registro de decisiones <span class="slash">/</span> ' + log.length + ' eventos</div>';
+  if (log.length === 0) {
+    html += '<div class="vacio"><h2>Registro vacio</h2><p>Todavia no decides nada. Normal: acabas de llegar.</p></div>';
   } else {
-    render();
+    html += '<table><tr><th>Fecha</th><th>Accion</th><th>Cosa</th><th>Fuente</th></tr>';
+    log.forEach(function (e) {
+      html += '<tr><td>' + e.date + '</td><td class="accion-' + e.action + '">' + e.action + '</td><td>' + escapar(e.title) + '</td><td>' + (FUENTES[e.source] || e.source) + '</td></tr>';
+    });
+    html += '</table>';
   }
+  html += '<div class="acciones" style="margin-top:24px"><button id="b-volver">Volver</button></div>';
+  html += '</div>';
+  main.innerHTML = html;
+  document.getElementById('b-volver').onclick = function () { VISTA = { tipo: 'propuesta' }; render(); };
 }
 
-function showStreak() {
-  const log = getLog();
-  const days = new Set(log.map(e => e.date));
-  document.getElementById('streak').textContent = `${days.size} días con UNA`;
+function escapar(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-document.getElementById('logLink').onclick = (e) => {
+function render() {
+  if (VISTA.tipo === 'activo') vistaActivo();
+  else if (VISTA.tipo === 'hecho') vistaHecho();
+  else if (VISTA.tipo === 'registro') vistaRegistro();
+  else vistaPropuesta();
+  racha();
+}
+
+function racha() {
+  const dias = new Set(getLog().map(function (e) { return e.date; }));
+  document.getElementById('racha').textContent = dias.size + (dias.size === 1 ? ' dia con una' : ' dias con una');
+}
+
+document.getElementById('linkRegistro').onclick = function (e) {
   e.preventDefault();
-  const log = getLog();
-  const w = window.open('', '_blank');
-  w.document.write('<pre>' + JSON.stringify(log, null, 2) + '</pre>');
+  VISTA = { tipo: 'registro' };
+  render();
 };
 
-fetch('data/tasks.json').then(r => r.json()).then(d => { TASKS = d; render(); }).catch(() => render());
+document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
 
-document.getElementById('date').textContent = today();
-showStreak();
-render();
+fetch('data/tasks.json')
+  .then(function (r) { return r.json(); })
+  .then(function (d) { TAREAS = d; render(); })
+  .catch(function () { render(); });
 </script>
 </body>
 </html>
