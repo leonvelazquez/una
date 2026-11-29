@@ -197,6 +197,7 @@ function cargarKanban() {
           source: 'kanban',
           why: col.name ? 'Abierta en el tablero: ' + col.name : 'Abierta en el tablero de IAs',
           url: c.url || '',
+          porque: c.porque || '',
           added: null,
           updated: null
         });
@@ -239,7 +240,9 @@ function archivarEnKanban(cardId) {
 }
 
 // Regla de priorizacion calibrada con JEV-1.13 (29-nov-2026, gen-dec-1795977087):
-// opcion B "estancamiento ponderado", p=0.77, confianza 0.66.
+// opcion B "estancamiento ponderado", p=0.77. La antiguedad es desempate,
+// nunca razon: el criterio de la ONE THING es apalancamiento
+// (que al hacerla, todo lo demas se vuelva mas facil o irrelevante).
 // score = dias sin moverse + 7 si es compromiso DPT con fecha + 3 si es victoria rapida.
 function diasSinMover(t) {
   if (t.source === 'dpt') {
@@ -274,11 +277,13 @@ function trunc(s, n) {
 }
 
 function racional(c, cands) {
-  let p = c.dias === 0
-    ? 'sin moverse desde que UNA observa el tablero'
-    : c.dias + (c.dias === 1 ? ' dia' : ' dias') + ' sin moverse';
-  if (c.source === 'dpt') p += ' / compromiso con fecha en DPT';
-  if (c.size === 'chica') p += ' / victoria rapida';
+  let p;
+  if (c.porque) {
+    p = 'al hacerla: ' + c.porque;
+  } else {
+    p = 'pregunta focal: al hacerla, ¿qué se vuelve más fácil o irrelevante?';
+  }
+  p += ' / ' + (c.dias === 0 ? 'hoy inicia el conteo' : c.dias + (c.dias === 1 ? ' d sin moverse' : ' d sin moverse'));
   const resto = cands.length - 1;
   if (resto > 0 && cands[1]) p += '. Cola: ' + resto + (resto === 1 ? ' cosa, sigue ' : ' cosas, sigue ') + trunc(cands[1].title, 38);
   return p;
@@ -330,7 +335,7 @@ function vistaPropuesta() {
   html += '<button id="b-otra">Toca otra</button>';
   html += '<button id="b-hecho">Hecho</button>';
   html += '</div>';
-  html += '<div class="fuentes-vivas">' + TAREAS.length + ' cosas vivas' + (ORIGEN_KANBAN ? ' / kanban leido en vivo' : '') + ' / regla: estancamiento ponderado (JEV 0.77)</div>';
+  html += '<div class="fuentes-vivas">' + TAREAS.length + ' cosas vivas' + (ORIGEN_KANBAN ? ' / kanban leido en vivo' : '') + ' / apalancamiento: pregunta focal hasta tener dato</div>';
   if (alts.length > 0) {
     html += '<div class="bloque-alt"><div class="kicker">Si no, estas</div>';
     alts.forEach(function (a) {
