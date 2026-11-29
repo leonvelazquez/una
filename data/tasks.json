@@ -1,5 +1,2 @@
 [
-  {"id": "kb-001", "title": "Cerrar v1 del foco semanal en UNA", "source": "kanban", "why": "Desbloquea la prueba de 3 semanas y cierra el loop abierto mas viejo.", "added": "2026-11-20", "updated": "2026-11-20", "done": false},
-  {"id": "kb-002", "title": "Definir criterios de aceptacion del MVP UNA", "source": "kanban", "why": "Sin criterios claros, la semana 3 no sabra si gano o perdio.", "added": "2026-11-25", "updated": "2026-11-25", "done": false},
-  {"id": "dpt-001", "title": "Preparar pre-lectura del Consejo", "source": "dpt", "why": "Aparece en Piedras Grandes 26-27 y tiene fecha dura.", "added": "2026-11-28", "updated": "2026-11-28", "done": false}
 ]
