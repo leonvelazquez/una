@@ -83,6 +83,7 @@ button.chip:hover { border-color: var(--ink); color: var(--ink); }
 .vacio p { color: var(--ink-2); }
 .hecho-big { font-family: 'Archivo Narrow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(48px, 10vw, 80px); line-height: 1; margin-bottom: 16px; }
 .sub-hecho { color: var(--ink-2); font-size: 17px; margin-bottom: 32px; }
+.sub-hecho .kanban-ok { color: var(--uv); font-weight: 600; }
 .registro table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .registro th { text-align: left; text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; color: var(--ink-2); border-bottom: 2px solid var(--ink); padding: 8px 8px 8px 0; }
 .registro td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
@@ -115,6 +116,7 @@ const FUENTES = { kanban: 'Kanban de IAs', dpt: 'Compromisos DPT' };
 let TAREAS = [];
 let VISTA = { tipo: 'propuesta' };
 let ORIGEN_KANBAN = false;
+let ULTIMO_KANBAN_OK = false;
 
 function hoyStr() { return new Date().toISOString().slice(0, 10); }
 
@@ -128,7 +130,7 @@ function getDoneIds() {
 
 // Conector 1: Kanban de IAs. El board guarda su estado en la llave
 // 'kanban-ias-v6' del localStorage y comparte origen con UNA
-// (leonvelazquez.github.io), por lo que se lee directo, sin export.
+// (leonvelazquez.github.io), por lo que se lee y escribe directo.
 function cargarKanban() {
   try {
     const raw = localStorage.getItem('kanban-ias-v6');
@@ -136,7 +138,7 @@ function cargarKanban() {
     const s = JSON.parse(raw);
     if (!s || !s.cols) return [];
     const doneBoard = s.done || [];
-    const doneBoardIds = new Set(doneBoard.map(function (d) { return d.id || d; }));
+    const doneBoardIds = new Set(doneBoard.map(function (d) { return d.cardId || d.id; }));
     const out = [];
     s.cols.forEach(function (col) {
       (col.cards || []).forEach(function (c) {
@@ -153,6 +155,38 @@ function cargarKanban() {
     });
     return out;
   } catch (e) { return []; }
+}
+
+// Write-back: replica archive() del board. Quita la tarjeta de su
+// columna y la empuja a done con los mismos campos, misma llave.
+function archivarEnKanban(cardId) {
+  try {
+    const raw = localStorage.getItem('kanban-ias-v6');
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    if (!s || !s.cols) return false;
+    for (let ci = 0; ci < s.cols.length; ci++) {
+      const c = s.cols[ci];
+      const i = (c.cards || []).findIndex(function (x) { return x.id === cardId; });
+      if (i >= 0) {
+        const card = c.cards[i];
+        c.cards.splice(i, 1);
+        if (!s.done) s.done = [];
+        s.done.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          cardId: card.id,
+          text: card.text,
+          col: c.name,
+          url: card.url || '',
+          code: card.code || '',
+          at: Date.now()
+        });
+        localStorage.setItem('kanban-ias-v6', JSON.stringify(s));
+        return true;
+      }
+    }
+    return false;
+  } catch (e) { return false; }
 }
 
 function candidatas() {
@@ -176,6 +210,10 @@ function marcarHecho(tarea) {
   const done = JSON.parse(localStorage.getItem('una_done') || '[]');
   done.push(tarea.id);
   localStorage.setItem('una_done', JSON.stringify(done));
+  ULTIMO_KANBAN_OK = false;
+  if (tarea.source === 'kanban' && tarea.id.indexOf('kbt-') === 0) {
+    ULTIMO_KANBAN_OK = archivarEnKanban(tarea.id.slice(4));
+  }
 }
 
 function vistaPropuesta() {
@@ -242,7 +280,13 @@ function vistaHecho() {
   let html = '';
   html += '<div class="kicker">Cierre <span class="slash">/</span> ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) + '</div>';
   html += '<div class="hecho-big">Hecho.</div>';
-  html += '<div class="sub-hecho">' + escapar(VISTA.tarea.title) + '</div>';
+  html += '<div class="sub-hecho">' + escapar(VISTA.tarea.title);
+  if (VISTA.tarea.source === 'kanban') {
+    html += ULTIMO_KANBAN_OK
+      ? '<br><span class="kanban-ok">Archivada en el Kanban de IAs.</span> Si el tablero esta abierto en otra pestana, refrescalo para verlo.'
+      : '<br>No se encontro la tarjeta viva en el tablero (quiza ya la archivaste ahi). Quedo registrada solo aqui.';
+  }
+  html += '</div>';
   html += '<div class="acciones"><button class="primario" id="b-sig">Siguiente cosa</button></div>';
   main.innerHTML = html;
   document.getElementById('b-sig').onclick = function () { VISTA = { tipo: 'propuesta' }; render(); };
