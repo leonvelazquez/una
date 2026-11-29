@@ -55,6 +55,22 @@ main { flex: 1; width: 100%; max-width: 620px; margin: 0 auto; padding-top: 48px
   line-height: 1.05; letter-spacing: 0.01em; margin-bottom: 12px;
 }
 .tarjeta .why { color: var(--ink-2); font-size: 16px; line-height: 1.45; }
+a.enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--uv);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+a.enlace:hover { color: var(--uv); }
+a.enlace-soft {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 3px;
+}
+a.enlace-soft:hover { color: var(--uv); text-decoration-color: var(--uv); }
+.mono-link { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
 .acciones { display: flex; gap: 12px; flex-wrap: wrap; }
 button {
   font-family: 'Hanken Grotesk', sans-serif; font-weight: 600; font-size: 14px;
@@ -76,6 +92,16 @@ button.chip {
   color: var(--ink-2);
 }
 button.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip-fila { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.chip-fila button.chip { flex: 1; margin-bottom: 0; }
+.chip-fila a.abrir {
+  display: flex; align-items: center; padding: 0 14px;
+  border: 2px solid var(--hairline); box-shadow: 3px 3px 0 var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--ink-2); text-decoration: none; background: var(--surface-100);
+}
+.chip-fila a.abrir:hover { color: var(--uv); border-color: var(--ink); }
 .bloque-alt { margin-top: 40px; }
 .bloque-alt .kicker { margin-bottom: 12px; }
 .vacio { border: 2px solid var(--ink); padding: 40px 24px; }
@@ -148,6 +174,7 @@ function cargarKanban() {
           title: c.text || '(sin titulo)',
           source: 'kanban',
           why: col.name ? 'Abierta en el tablero: ' + col.name : 'Abierta en el tablero de IAs',
+          url: c.url || '',
           added: null,
           updated: null
         });
@@ -202,7 +229,7 @@ function candidatas() {
 
 function registrar(tarea, action) {
   const log = getLog();
-  log.push({ id: tarea.id, title: tarea.title, source: tarea.source, action: action, date: hoyStr(), ts: Date.now() });
+  log.push({ id: tarea.id, title: tarea.title, source: tarea.source, url: tarea.url || '', action: action, date: hoyStr(), ts: Date.now() });
   saveLog(log);
 }
 
@@ -214,6 +241,14 @@ function marcarHecho(tarea) {
   if (tarea.source === 'kanban' && tarea.id.indexOf('kbt-') === 0) {
     ULTIMO_KANBAN_OK = archivarEnKanban(tarea.id.slice(4));
   }
+}
+
+function tituloConLink(tarea, cls) {
+  const t = escapar(tarea.title);
+  if (tarea.url) {
+    return '<a class="enlace ' + (cls || '') + '" href="' + escapar(tarea.url) + '" target="_blank" rel="noopener">' + t + '</a>';
+  }
+  return t;
 }
 
 function vistaPropuesta() {
@@ -229,7 +264,7 @@ function vistaPropuesta() {
   html += '<div class="kicker">Una cosa a la vez <span class="slash">/</span> momento de enfoque</div>';
   html += '<div class="tarjeta">';
   html += '<div class="fuente">Fuente: <b>' + (FUENTES[c.source] || c.source) + '</b></div>';
-  html += '<h2>' + escapar(c.title) + '</h2>';
+  html += '<h2>' + tituloConLink(c) + '</h2>';
   if (c.why) html += '<div class="why">' + escapar(c.why) + '</div>';
   html += '</div>';
   html += '<div class="acciones">';
@@ -240,7 +275,12 @@ function vistaPropuesta() {
   html += '<div class="fuentes-vivas">' + TAREAS.length + ' cosas vivas' + (ORIGEN_KANBAN ? ' / kanban leido en vivo' : '') + '</div>';
   if (alts.length > 0) {
     html += '<div class="bloque-alt"><div class="kicker">Si no, estas</div>';
-    alts.forEach(a => { html += '<button class="chip" data-id="' + a.id + '">' + escapar(a.title) + '</button>'; });
+    alts.forEach(function (a) {
+      html += '<div class="chip-fila">';
+      html += '<button class="chip" data-id="' + a.id + '">' + escapar(a.title) + '</button>';
+      if (a.url) html += '<a class="abrir" href="' + escapar(a.url) + '" target="_blank" rel="noopener">Abrir /</a>';
+      html += '</div>';
+    });
     html += '</div>';
   }
   main.innerHTML = html;
@@ -264,7 +304,7 @@ function vistaActivo() {
   html += '<div class="kicker">Enfoque activo <span class="slash">/</span> desde ' + hh + ':' + mm + '</div>';
   html += '<div class="tarjeta">';
   html += '<div class="fuente">Estas en esto</div>';
-  html += '<h2>' + escapar(t.title) + '</h2>';
+  html += '<h2>' + tituloConLink(t) + '</h2>';
   html += '</div>';
   html += '<div class="acciones">';
   html += '<button class="primario" id="b-hecho2">Hecho</button>';
@@ -280,7 +320,7 @@ function vistaHecho() {
   let html = '';
   html += '<div class="kicker">Cierre <span class="slash">/</span> ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) + '</div>';
   html += '<div class="hecho-big">Hecho.</div>';
-  html += '<div class="sub-hecho">' + escapar(VISTA.tarea.title);
+  html += '<div class="sub-hecho">' + tituloConLink(VISTA.tarea, 'enlace-soft');
   if (VISTA.tarea.source === 'kanban') {
     html += ULTIMO_KANBAN_OK
       ? '<br><span class="kanban-ok">Archivada en el Kanban de IAs.</span> Si el tablero esta abierto en otra pestana, refrescalo para verlo.'
@@ -303,7 +343,10 @@ function vistaRegistro() {
   } else {
     html += '<table><tr><th>Fecha</th><th>Accion</th><th>Cosa</th><th>Fuente</th></tr>';
     log.forEach(function (e) {
-      html += '<tr><td>' + e.date + '</td><td class="accion-' + e.action + '">' + e.action + '</td><td>' + escapar(e.title) + '</td><td>' + (FUENTES[e.source] || e.source) + '</td></tr>';
+      const cosa = e.url
+        ? '<a class="enlace-soft" href="' + escapar(e.url) + '" target="_blank" rel="noopener">' + escapar(e.title) + '</a>'
+        : escapar(e.title);
+      html += '<tr><td>' + e.date + '</td><td class="accion-' + e.action + '">' + e.action + '</td><td>' + cosa + '</td><td>' + (FUENTES[e.source] || e.source) + '</td></tr>';
     });
     html += '</table>';
   }
