@@ -55,6 +55,12 @@ main { flex: 1; width: 100%; max-width: 620px; margin: 0 auto; padding-top: 48px
   line-height: 1.05; letter-spacing: 0.01em; margin-bottom: 12px;
 }
 .tarjeta .why { color: var(--ink-2); font-size: 16px; line-height: 1.45; }
+.porque {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5;
+  color: var(--ink-2);
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--hairline);
+}
+.porque .pq-label { color: var(--uv); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; }
 a.enlace {
   color: inherit;
   text-decoration: underline;
@@ -92,6 +98,7 @@ button.chip {
   color: var(--ink-2);
 }
 button.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip .dias { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-3); }
 .chip-fila { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
 .chip-fila button.chip { flex: 1; margin-bottom: 0; }
 .chip-fila a.abrir {
@@ -152,6 +159,21 @@ function getLog() {
 function saveLog(l) { localStorage.setItem('una_log', JSON.stringify(l)); }
 function getDoneIds() {
   try { return new Set(JSON.parse(localStorage.getItem('una_done') || '[]')); } catch (e) { return new Set(); }
+}
+
+// Primera vez que UNA observa cada tarjeta: base del estancamiento
+// para tarjetas del board (el board no guarda fechas en tarjetas abiertas).
+function getSeen() {
+  try { return JSON.parse(localStorage.getItem('una_seen') || '{}'); } catch (e) { return {}; }
+}
+function marcarVistas(tareas) {
+  const seen = getSeen();
+  let cambio = false;
+  tareas.forEach(function (t) {
+    if (!seen[t.id]) { seen[t.id] = Date.now(); cambio = true; }
+    t.seen = seen[t.id];
+  });
+  if (cambio) localStorage.setItem('una_seen', JSON.stringify(seen));
 }
 
 // Conector 1: Kanban de IAs. El board guarda su estado en la llave
@@ -216,6 +238,25 @@ function archivarEnKanban(cardId) {
   } catch (e) { return false; }
 }
 
+// Regla de priorizacion calibrada con JEV-1.13 (29-nov-2026, gen-dec-1795977087):
+// opcion B "estancamiento ponderado", p=0.77, confianza 0.66.
+// score = dias sin moverse + 7 si es compromiso DPT con fecha + 3 si es victoria rapida.
+function diasSinMover(t) {
+  if (t.source === 'dpt') {
+    const d = t.updated || t.added;
+    if (d) return Math.max(0, Math.floor((Date.now() - new Date(d)) / 86400000));
+    return 0;
+  }
+  return t.seen ? Math.max(0, Math.floor((Date.now() - t.seen) / 86400000)) : 0;
+}
+
+function scoreUna(t) {
+  let s = diasSinMover(t);
+  if (t.source === 'dpt') s += 7;
+  if (t.size === 'chica') s += 3;
+  return s;
+}
+
 function candidatas() {
   const log = getLog();
   const hoy = hoyStr();
@@ -223,8 +264,24 @@ function candidatas() {
   const doneIds = getDoneIds();
   return TAREAS
     .filter(t => !t.done && !doneIds.has(t.id) && !descartadas.has(t.id))
-    .map(t => Object.assign({}, t, { vieja: (t.updated || t.added) ? (Date.now() - new Date(t.updated || t.added)) / 86400000 : -1 }))
-    .sort((a, b) => b.vieja - a.vieja);
+    .map(t => Object.assign({}, t, { dias: diasSinMover(t), score: scoreUna(t) }))
+    .sort((a, b) => b.score - a.score);
+}
+
+function trunc(s, n) {
+  s = String(s);
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+
+function racional(c, cands) {
+  let p = c.dias === 0
+    ? 'sin moverse desde que UNA observa el tablero'
+    : c.dias + (c.dias === 1 ? ' dia' : ' dias') + ' sin moverse';
+  if (c.source === 'dpt') p += ' / compromiso con fecha en DPT';
+  if (c.size === 'chica') p += ' / victoria rapida';
+  const resto = cands.length - 1;
+  if (resto > 0 && cands[1]) p += '. Cola: ' + resto + (resto === 1 ? ' cosa, sigue ' : ' cosas, sigue ') + trunc(cands[1].title, 38);
+  return p;
 }
 
 function registrar(tarea, action) {
@@ -266,18 +323,19 @@ function vistaPropuesta() {
   html += '<div class="fuente">Fuente: <b>' + (FUENTES[c.source] || c.source) + '</b></div>';
   html += '<h2>' + tituloConLink(c) + '</h2>';
   if (c.why) html += '<div class="why">' + escapar(c.why) + '</div>';
+  html += '<div class="porque"><span class="pq-label">Por que esta /</span> ' + escapar(racional(c, cands)) + '</div>';
   html += '</div>';
   html += '<div class="acciones">';
   html += '<button class="primario" id="b-voy">Voy con esta</button>';
   html += '<button id="b-otra">Toca otra</button>';
   html += '<button id="b-hecho">Hecho</button>';
   html += '</div>';
-  html += '<div class="fuentes-vivas">' + TAREAS.length + ' cosas vivas' + (ORIGEN_KANBAN ? ' / kanban leido en vivo' : '') + '</div>';
+  html += '<div class="fuentes-vivas">' + TAREAS.length + ' cosas vivas' + (ORIGEN_KANBAN ? ' / kanban leido en vivo' : '') + ' / regla: estancamiento ponderado (JEV 0.77)</div>';
   if (alts.length > 0) {
     html += '<div class="bloque-alt"><div class="kicker">Si no, estas</div>';
     alts.forEach(function (a) {
       html += '<div class="chip-fila">';
-      html += '<button class="chip" data-id="' + a.id + '">' + escapar(a.title) + '</button>';
+      html += '<button class="chip" data-id="' + a.id + '">' + escapar(a.title) + ' <span class="dias">' + (a.dias === 0 ? 'hoy' : a.dias + 'd') + '</span></button>';
       if (a.url) html += '<a class="abrir" href="' + escapar(a.url) + '" target="_blank" rel="noopener">Abrir /</a>';
       html += '</div>';
     });
@@ -384,10 +442,11 @@ document.getElementById('fecha').textContent = new Date().toLocaleDateString('es
 // Fuentes: kanban en vivo (localStorage) + tareas DPT (data/tasks.json)
 TAREAS = cargarKanban();
 ORIGEN_KANBAN = TAREAS.length > 0;
+marcarVistas(TAREAS);
 
 fetch('data/tasks.json')
   .then(function (r) { return r.json(); })
-  .then(function (d) { TAREAS = TAREAS.concat(d); render(); })
+  .then(function (d) { TAREAS = TAREAS.concat(d); marcarVistas(TAREAS); render(); })
   .catch(function () { render(); });
 </script>
 </body>
