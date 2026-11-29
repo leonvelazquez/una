@@ -1,2 +1,90 @@
 [
+  {
+    "id": "dpt-cas-01",
+    "title": "Compartir la guía de alineación y plantilla para edición colaborativa",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-01 · vencía 2026-10-08 · Responsable: León · Pendiente: Confirmar que todos tienen acceso y saben dónde registrar su propuesta",
+    "porque": "",
+    "url": "",
+    "added": "2026-10-08",
+    "updated": "2026-10-08",
+    "estatus": "En curso"
+  },
+  {
+    "id": "dpt-cas-02",
+    "title": "Seleccionar custodia y contribución en los KRs DPT",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-02 · vencía 2026-10-13 · Responsable: Todo el equipo",
+    "porque": "gate: Gate crítico para consolidar la cascada. Seleccion de CE2 Formato Asíncrono",
+    "url": "https://utmedu-my.sharepoint.com/:w:/g/personal/leonvelazquez_tecmilenio_mx/IQBazDajlj19QYmrrnOCgTlxAQsX_2Hs8Mb3Q9KaPoUl7Ps?e=peHHsp",
+    "added": "2026-10-08",
+    "updated": "2026-10-13",
+    "estatus": "En curso"
+  },
+  {
+    "id": "dpt-cas-03",
+    "title": "Entregar propuesta individual calibrada",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-03 · vencía 2026-10-13 · Responsable: Todo el equipo",
+    "porque": "",
+    "url": "",
+    "added": "2026-10-08",
+    "updated": "2026-10-13",
+    "estatus": "En curso"
+  },
+  {
+    "id": "dpt-cas-04",
+    "title": "Declarar qué se renuncia, pausa, delega o automatiza",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-04 · vencía 2026-10-13 · Responsable: Todo el equipo",
+    "porque": "gate: Gate crítico: protege capacidad real.",
+    "url": "",
+    "added": "2026-10-08",
+    "updated": "2026-10-13",
+    "estatus": "En curso"
+  },
+  {
+    "id": "dpt-cas-05",
+    "title": "Revisar y ajustar borradores en la junta de equipo",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-05 · vencía 2026-10-15 · Responsable: León + equipo",
+    "porque": "",
+    "url": "",
+    "added": "2026-10-08",
+    "updated": "2026-10-15",
+    "estatus": "Pendiente"
+  },
+  {
+    "id": "dpt-cas-06",
+    "title": "Nombrar dueño de automatización IA para cada uno de los 43 entregables",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-06 · vencía 2026-10-15 · Responsable: Cada persona DPT",
+    "porque": "",
+    "url": "",
+    "added": "2026-10-08",
+    "updated": "2026-10-15",
+    "estatus": "Pendiente"
+  },
+  {
+    "id": "dpt-cas-07",
+    "title": "Devolver versión final calibrada de compromisos",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-07 · vencía 2026-10-21 · Responsable: Todo el equipo",
+    "porque": "",
+    "url": "",
+    "added": "2026-10-08",
+    "updated": "2026-10-21",
+    "estatus": "Pendiente"
+  },
+  {
+    "id": "dpt-cas-08",
+    "title": "Aprobar y cargar compromisos en SSFF",
+    "source": "dpt",
+    "why": "Acuerdo DPT CAS-08 · vencía 2026-10-21 · Responsable: Dirección + equipo",
+    "porque": "gate: Gate crítico: no cargar sin evidencia de los campos de calidad.",
+    "url": "",
+    "added": "2026-10-08",
+    "updated": "2026-10-21",
+    "estatus": "Pendiente"
+  }
 ]
