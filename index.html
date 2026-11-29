@@ -88,6 +88,7 @@ button.chip:hover { border-color: var(--ink); color: var(--ink); }
 .registro td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
 .registro td.accion-voy { color: var(--uv); font-weight: 600; }
 .registro td.accion-hecho { color: var(--live); font-weight: 600; }
+.fuentes-vivas { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-3); margin-top: 8px; }
 footer {
   max-width: 620px; margin: 48px auto 0; width: 100%;
   display: flex; justify-content: space-between; align-items: center;
@@ -113,6 +114,7 @@ footer a:hover { color: var(--uv); }
 const FUENTES = { kanban: 'Kanban de IAs', dpt: 'Compromisos DPT' };
 let TAREAS = [];
 let VISTA = { tipo: 'propuesta' };
+let ORIGEN_KANBAN = false;
 
 function hoyStr() { return new Date().toISOString().slice(0, 10); }
 
@@ -124,6 +126,35 @@ function getDoneIds() {
   try { return new Set(JSON.parse(localStorage.getItem('una_done') || '[]')); } catch (e) { return new Set(); }
 }
 
+// Conector 1: Kanban de IAs. El board guarda su estado en la llave
+// 'kanban-ias-v6' del localStorage y comparte origen con UNA
+// (leonvelazquez.github.io), por lo que se lee directo, sin export.
+function cargarKanban() {
+  try {
+    const raw = localStorage.getItem('kanban-ias-v6');
+    if (!raw) return [];
+    const s = JSON.parse(raw);
+    if (!s || !s.cols) return [];
+    const doneBoard = s.done || [];
+    const doneBoardIds = new Set(doneBoard.map(function (d) { return d.id || d; }));
+    const out = [];
+    s.cols.forEach(function (col) {
+      (col.cards || []).forEach(function (c) {
+        if (!c || doneBoardIds.has(c.id)) return;
+        out.push({
+          id: 'kbt-' + c.id,
+          title: c.text || '(sin titulo)',
+          source: 'kanban',
+          why: col.name ? 'Abierta en el tablero: ' + col.name : 'Abierta en el tablero de IAs',
+          added: null,
+          updated: null
+        });
+      });
+    });
+    return out;
+  } catch (e) { return []; }
+}
+
 function candidatas() {
   const log = getLog();
   const hoy = hoyStr();
@@ -131,7 +162,7 @@ function candidatas() {
   const doneIds = getDoneIds();
   return TAREAS
     .filter(t => !t.done && !doneIds.has(t.id) && !descartadas.has(t.id))
-    .map(t => Object.assign({}, t, { vieja: (Date.now() - new Date(t.updated || t.added || Date.now())) / 86400000 }))
+    .map(t => Object.assign({}, t, { vieja: (t.updated || t.added) ? (Date.now() - new Date(t.updated || t.added)) / 86400000 : -1 }))
     .sort((a, b) => b.vieja - a.vieja);
 }
 
@@ -168,6 +199,7 @@ function vistaPropuesta() {
   html += '<button id="b-otra">Toca otra</button>';
   html += '<button id="b-hecho">Hecho</button>';
   html += '</div>';
+  html += '<div class="fuentes-vivas">' + TAREAS.length + ' cosas vivas' + (ORIGEN_KANBAN ? ' / kanban leido en vivo' : '') + '</div>';
   if (alts.length > 0) {
     html += '<div class="bloque-alt"><div class="kicker">Si no, estas</div>';
     alts.forEach(a => { html += '<button class="chip" data-id="' + a.id + '">' + escapar(a.title) + '</button>'; });
@@ -262,9 +294,13 @@ document.getElementById('linkRegistro').onclick = function (e) {
 
 document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
 
+// Fuentes: kanban en vivo (localStorage) + tareas DPT (data/tasks.json)
+TAREAS = cargarKanban();
+ORIGEN_KANBAN = TAREAS.length > 0;
+
 fetch('data/tasks.json')
   .then(function (r) { return r.json(); })
-  .then(function (d) { TAREAS = d; render(); })
+  .then(function (d) { TAREAS = TAREAS.concat(d); render(); })
   .catch(function () { render(); });
 </script>
 </body>
