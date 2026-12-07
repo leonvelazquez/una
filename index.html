@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UNA: una cosa a la vez</title>
+<title>UNA: una cosa a la vez v0.8</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23161510'/%3E%3Cpath d='M40 8 L24 56' stroke='%23A78BFA' stroke-width='8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,7 +112,7 @@ button.chip:hover { border-color: var(--ink); color: var(--ink); }
 .bloque-alt { margin-top: 40px; }
 .bloque-alt .kicker { margin-bottom: 12px; }
 .vacio { border: 2px solid var(--ink); padding: 40px 24px; }
-.vacio h2 { font-family: 'Archivo Narrow', sans-serif; text-transform: uppercase; font-size: 30px; margin-bottom: 8px; }
+.vacio h2 { font-family: 'Archivo Narrow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 30px; margin-bottom: 8px; }
 .vacio p { color: var(--ink-2); }
 .hecho-big { font-family: 'Archivo Narrow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(48px, 10vw, 80px); line-height: 1; margin-bottom: 16px; }
 .sub-hecho { color: var(--ink-2); font-size: 17px; margin-bottom: 32px; }
@@ -127,8 +127,7 @@ footer {
   max-width: 620px; margin: 48px auto 0; width: 100%;
   display: flex; justify-content: space-between; align-items: center;
   padding-top: 12px; border-top: 2px solid var(--ink);
-  font-family: 'JetBrains Mono', monospace; font-size: 11px;
-  text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2);
 }
 footer a { color: var(--ink-2); text-decoration: none; }
 footer a:hover { color: var(--uv); }
@@ -295,6 +294,25 @@ function registrar(tarea, action) {
   saveLog(log);
 }
 
+const SUPABASE_URL = 'https://pavmsdadovjghuugobto.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBhdm1zZGFkb3ZqZ2h1dWdvYnRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxOTAyMjMsImV4cCI6MjA5NDc2NjIyM30.1QJ4_FVF-w0V1UBKqs3GoiQkJOjs978P0Lk3EtZ2Uuc';
+let ULTIMO_SUPABASE_OK = true;
+
+function registrarHechoDPT(casId) {
+  try {
+    fetch(SUPABASE_URL + '/rest/v1/una_hechos?on_conflict=cas_id', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=ignore-duplicates,return=minimal'
+      },
+      body: JSON.stringify({ cas_id: casId, source: 'una' })
+    }).then(function (r) { ULTIMO_SUPABASE_OK = (r.ok || r.status === 409); })
+      .catch(function () { ULTIMO_SUPABASE_OK = false; });
+  } catch (e) { ULTIMO_SUPABASE_OK = false; }
+}
+
 function marcarHecho(tarea) {
   const done = JSON.parse(localStorage.getItem('una_done') || '[]');
   done.push(tarea.id);
@@ -302,6 +320,9 @@ function marcarHecho(tarea) {
   ULTIMO_KANBAN_OK = false;
   if (tarea.source === 'kanban' && tarea.id.indexOf('kbt-') === 0) {
     ULTIMO_KANBAN_OK = archivarEnKanban(tarea.id.slice(4));
+  }
+  if (tarea.source === 'dpt') {
+    registrarHechoDPT(tarea.id);
   }
 }
 
